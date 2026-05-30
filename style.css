@@ -104,7 +104,7 @@ p {
 }
 
 .subject-grid {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .level-btn,
@@ -431,23 +431,16 @@ p {
   box-shadow: inset 0 0 0 5px #facc15;
 }
 
-.fill-input {
-  border: 4px solid #facc15;
-  border-radius: 8px;
-  color: #0f172a;
-  font-size: 2.2rem;
-  font-weight: 900;
-  min-height: 92px;
-  padding: 10px;
-  text-align: center;
-  width: 100%;
+.answer-btn.correct-option {
+  background: #22c55e;
+  color: #052e16;
+  box-shadow: inset 0 0 0 5px #bbf7d0;
 }
 
-.panel-actions {
-  align-items: center;
-  display: grid;
-  gap: 9px;
-  grid-template-columns: 1fr auto;
+.answer-btn.wrong-option {
+  background: #ef4444;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 5px #fecaca;
 }
 
 .feedback {
@@ -611,11 +604,6 @@ p {
     padding: 8px 10px;
   }
 
-  .fill-input {
-    font-size: 1.7rem;
-    min-height: 70px;
-  }
-
   .feedback {
     min-height: 42px;
     padding: 11px 12px;
@@ -688,11 +676,6 @@ p {
     min-height: 38px;
   }
 
-  .fill-input {
-    font-size: 1.3rem;
-    min-height: 54px;
-  }
-
   .secondary,
   .target-pill,
   .lock-btn,
@@ -703,37 +686,210 @@ p {
 }
 
 @media (max-width: 920px) {
-  #app {
-    padding: 16px;
+  body {
+    overflow-x: hidden;
   }
 
-  .title,
+  #app {
+    padding: 12px;
+  }
+
+  .screen {
+    min-height: calc(100dvh - 24px);
+  }
+
+  .center-screen {
+    align-content: start;
+    gap: 18px;
+    padding-top: 34px;
+  }
+
+  .title {
+    font-size: 2.55rem;
+  }
+
   .topbar h1,
   .topbar h2 {
-    font-size: 2.45rem;
+    font-size: 1.9rem;
   }
 
   .level-grid,
   .subject-grid,
   .bracket-grid,
-  .split-screen,
-  .answers {
+  .split-screen {
     grid-template-columns: 1fr;
+  }
+
+  .subject-grid,
+  .answers {
+    grid-template-columns: 1fr 1fr;
   }
 
   .topbar,
   .top-actions,
-  .score-row,
-  .panel-actions {
+  .score-row {
     align-items: stretch;
     flex-direction: column;
     grid-template-columns: 1fr;
   }
 
+  .branding {
+    font-size: 0.72rem;
+    right: 10px;
+    top: 8px;
+  }
+
+  .setup-block {
+    gap: 8px;
+  }
+
+  .level-btn {
+    min-height: 86px;
+    padding: 16px;
+  }
+
+  .level-btn strong {
+    font-size: 1.45rem;
+  }
+
+  .subject-btn {
+    font-size: 1.05rem;
+    min-height: 54px;
+    padding: 10px;
+  }
+
+  .primary {
+    font-size: 1.2rem;
+    min-width: 100%;
+  }
+
+  .match-card {
+    gap: 12px;
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .team-line {
+    font-size: 1.05rem;
+    min-height: 52px;
+    padding: 10px;
+  }
+
+  .champion {
+    font-size: 1.55rem;
+    padding: 14px;
+  }
+
+  .arena {
+    height: auto;
+    min-height: calc(100dvh - 24px);
+    overflow: visible;
+  }
+
+  .top-actions {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .secondary,
+  .target-pill {
+    font-size: 0.92rem;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 10px;
+  }
+
+  .rope-track {
+    height: 42px;
+  }
+
+  .knot {
+    height: 26px;
+    width: 26px;
+  }
+
+  .rope-line {
+    height: 10px;
+  }
+
+  .score-row {
+    gap: 6px;
+  }
+
+  .score-row strong,
+  .score-row span {
+    font-size: 0.92rem;
+  }
+
+  .answer-panel {
+    gap: 8px;
+    min-height: auto;
+    overflow: visible;
+    padding: 10px;
+  }
+
+  .side-question {
+    padding: 10px;
+  }
+
+  .side-question h2 {
+    font-size: 1.15rem;
+  }
+
+  .question-tags span {
+    font-size: 0.7rem;
+    padding: 4px 7px;
+  }
+
   .question-board h2,
   .team-header h3,
-  .champion,
   .winner-box h2 {
-    font-size: 2rem;
+    font-size: 1.6rem;
+  }
+
+  .team-header p {
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .answer-btn {
+    font-size: 0.95rem;
+    min-height: 54px;
+    padding: 8px;
+  }
+
+  .feedback {
+    font-size: 0.85rem;
+    min-height: 38px;
+    padding: 10px;
+  }
+
+  .winner-box {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 430px) {
+  .subject-grid,
+  .answers {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    font-size: 2.15rem;
+  }
+
+  .topbar h1,
+  .topbar h2 {
+    font-size: 1.55rem;
+  }
+
+  .side-question h2 {
+    font-size: 1.05rem;
+  }
+
+  .answer-btn {
+    min-height: 48px;
   }
 }
