@@ -5,383 +5,386 @@ const houses = [
   { id: "yellow", name: "Yellow", color: "#eab308", chant: "Bright ideas, bold moves" }
 ];
 
-const subjects = ["All", "Maths", "Computer"];
-
-const questions = buildQuestionBank();
-
-function makeQuestion(level, subject, topic, type, prompt, answer, options = null, acceptedAnswers = null) {
-  return {
-    level,
-    subject,
-    topic,
-    type,
-    prompt,
-    answer: String(answer),
-    ...(options ? { options: options.map(String) } : {}),
-    ...(acceptedAnswers ? { acceptedAnswers: acceptedAnswers.map(String) } : {})
-  };
-}
-
-function numberOptions(answer, spread = 4) {
-  const values = new Set([answer]);
-  let offset = 1;
-
-  while (values.size < 4) {
-    values.add(Math.max(0, answer + offset * spread));
-    if (values.size < 4) values.add(Math.max(0, answer - offset * spread));
-    offset += 1;
-  }
-
-  return shuffle([...values]).map(String);
-}
-
-function textOptions(answer, distractors) {
-  return shuffle([answer, ...distractors]).slice(0, 4);
-}
-
-function buildMathQuestions(level) {
-  if (level === 1) return buildLevelOneMath();
-  if (level === 2) return buildLevelTwoMath();
-  return buildLevelThreeMath();
-}
-
-function buildLevelOneMath() {
-  const list = [];
-
-  for (let i = 0; i < 15; i += 1) {
-    const a = 18 + i * 3;
-    const b = 7 + (i % 8);
-    list.push(makeQuestion(1, "Maths", "Addition", "mcq", `What is ${a} + ${b}?`, a + b, numberOptions(a + b, 3)));
-  }
-
-  for (let i = 0; i < 15; i += 1) {
-    const answer = 12 + i;
-    const b = 8 + (i % 7);
-    const a = answer + b;
-    list.push(makeQuestion(1, "Maths", "Subtraction", "mcq", `What is ${a} - ${b}?`, answer, numberOptions(answer, 2)));
-  }
-
-  for (let i = 0; i < 10; i += 1) {
-    const a = 2 + (i % 5);
-    const b = 4 + i;
-    const answer = a * b;
-    list.push(makeQuestion(1, "Maths", "Multiplication", "mcq", `What is ${a} x ${b}?`, answer, numberOptions(answer, a)));
-  }
-
-  for (let i = 0; i < 10; i += 1) {
-    const answer = 3 + (i % 8);
-    const divisor = 2 + (i % 5);
-    const dividend = answer * divisor;
-    list.push(makeQuestion(1, "Maths", "Division", "mcq", `What is ${dividend} divided by ${divisor}?`, answer, numberOptions(answer, 1)));
-  }
-
-  return list;
-}
-
-function buildLevelTwoMath() {
-  const list = [];
-
-  for (let i = 0; i < 12; i += 1) {
-    const a = 125 + i * 17;
-    const b = 64 + i * 9;
-    list.push(makeQuestion(2, "Maths", "Addition", "mcq", `What is ${a} + ${b}?`, a + b, numberOptions(a + b, 10)));
-  }
-
-  for (let i = 0; i < 12; i += 1) {
-    const b = 73 + i * 8;
-    const answer = 146 + i * 11;
-    const a = answer + b;
-    list.push(makeQuestion(2, "Maths", "Subtraction", "mcq", `What is ${a} - ${b}?`, answer, numberOptions(answer, 8)));
-  }
-
-  for (let i = 0; i < 13; i += 1) {
-    const a = 7 + (i % 9);
-    const b = 11 + i;
-    const answer = a * b;
-    list.push(makeQuestion(2, "Maths", "Multiplication", "mcq", `What is ${a} x ${b}?`, answer, numberOptions(answer, a)));
-  }
-
-  for (let i = 0; i < 13; i += 1) {
-    const answer = 9 + i;
-    const divisor = 6 + (i % 8);
-    const dividend = answer * divisor;
-    list.push(makeQuestion(2, "Maths", "Division", "mcq", `What is ${dividend} divided by ${divisor}?`, answer, numberOptions(answer, 2)));
-  }
-
-  return list;
-}
-
-function buildLevelThreeMath() {
-  const list = [];
-
-  for (let i = 0; i < 15; i += 1) {
-    const a = 18 + i;
-    const b = 14 + (i % 10);
-    const answer = a * b;
-    list.push(makeQuestion(3, "Maths", "Multiplication", "mcq", `What is ${a} x ${b}?`, answer, numberOptions(answer, 12)));
-  }
-
-  for (let i = 0; i < 15; i += 1) {
-    const answer = i % 2 === 0 ? "True" : "False";
-    const divisor = 6 + (i % 7);
-    const quotient = 8 + i;
-    const dividend = divisor * quotient;
-    const shown = answer === "True" ? quotient : quotient + 2;
-    list.push(makeQuestion(3, "Maths", "Division", "truefalse", `${dividend} divided by ${divisor} is ${shown}.`, answer));
-  }
-
-  for (let i = 0; i < 10; i += 1) {
-    const a = 420 + i * 37;
-    const b = 185 + i * 16;
-    const answer = a + b;
-    list.push(makeQuestion(3, "Maths", "Addition", "fill", `Fill in the blank: ${a} + ${b} = ____.`, answer, null, [answer]));
-  }
-
-  for (let i = 0; i < 10; i += 1) {
-    const answer = 215 + i * 23;
-    const b = 146 + i * 11;
-    const a = answer + b;
-    list.push(makeQuestion(3, "Maths", "Subtraction", "fill", `Fill in the blank: ${a} - ${b} = ____.`, answer, null, [answer]));
-  }
-
-  return list;
-}
-
-function buildComputerQuestions(level) {
-  if (level === 1) return buildLevelOneComputer();
-  if (level === 2) return buildLevelTwoComputer();
-  return buildLevelThreeComputer();
-}
-
-function buildLevelOneComputer() {
-  const inputDevices = ["Keyboard", "Mouse", "Scanner", "Microphone", "Webcam", "Joystick", "Touchpad", "Barcode reader", "Light pen", "Touch screen"];
-  const outputDevices = ["Monitor", "Printer", "Speaker", "Projector", "Headphones", "Plotter", "LED display", "Smart board", "Braille printer", "3D printer"];
-  const hardware = ["CPU", "RAM", "Hard disk", "Keyboard", "Mouse", "Monitor", "Motherboard", "Printer", "Speaker", "Webcam"];
-  const software = ["MS Paint", "Calculator", "Windows", "Web browser", "Typing tutor", "Antivirus", "WordPad", "Notepad", "Game app", "Media player"];
-  const fullForms = [
-    ["PC", "Personal Computer"],
-    ["CPU", "Central Processing Unit"],
-    ["USB", "Universal Serial Bus"],
-    ["WWW", "World Wide Web"],
-    ["AI", "Artificial Intelligence"]
-  ];
-  const internet = [
-    ["Which app helps us open websites?", "Web browser", ["Paint", "Calculator", "Camera"]],
-    ["What connects many computers around the world?", "Internet", ["Printer", "Keyboard", "Speaker"]],
-    ["Which one is a website address?", "URL", ["CPU", "RAM", "USB"]],
-    ["Which button loads a web page again?", "Refresh", ["Delete", "Caps Lock", "Shift"]],
-    ["Which one is used to search information online?", "Search engine", ["Monitor", "Joystick", "Speaker"]]
-  ];
-  const list = [];
-
-  inputDevices.forEach((device) => {
-    list.push(makeQuestion(1, "Computer", "Input devices", "mcq", `Which one is an input device?`, device, textOptions(device, outputDevices.slice(0, 6))));
-  });
-
-  outputDevices.forEach((device) => {
-    list.push(makeQuestion(1, "Computer", "Output devices", "mcq", `Which one is an output device?`, device, textOptions(device, inputDevices.slice(0, 6))));
-  });
-
-  hardware.forEach((item) => {
-    list.push(makeQuestion(1, "Computer", "Hardware/software", "mcq", `Which one is hardware?`, item, textOptions(item, software.slice(0, 6))));
-  });
-
-  software.forEach((item) => {
-    list.push(makeQuestion(1, "Computer", "Hardware/software", "mcq", `Which one is software?`, item, textOptions(item, hardware.slice(0, 6))));
-  });
-
-  fullForms.forEach(([shortForm, answer]) => {
-    list.push(makeQuestion(1, "Computer", "Full forms", "mcq", `What does ${shortForm} stand for?`, answer, textOptions(answer, ["Power Cable", "Program Card", "Print Copy", "Personal Code"])));
-  });
-
-  internet.forEach(([prompt, answer, distractors]) => {
-    list.push(makeQuestion(1, "Computer", "Internet", "mcq", prompt, answer, textOptions(answer, distractors)));
-  });
-
-  return list;
-}
-
-function buildLevelTwoComputer() {
-  const fullForms = [
-    ["CPU", "Central Processing Unit"], ["RAM", "Random Access Memory"], ["ROM", "Read Only Memory"], ["USB", "Universal Serial Bus"], ["HTML", "HyperText Markup Language"],
-    ["URL", "Uniform Resource Locator"], ["WWW", "World Wide Web"], ["LAN", "Local Area Network"], ["WAN", "Wide Area Network"], ["IP", "Internet Protocol"],
-    ["AI", "Artificial Intelligence"], ["ICT", "Information and Communication Technology"], ["PDF", "Portable Document Format"], ["HTTP", "HyperText Transfer Protocol"], ["GPS", "Global Positioning System"]
-  ];
-  const internet = [
-    ["Which protocol is commonly used for secure websites?", "HTTPS", ["CPU", "RAM", "FTP"]],
-    ["What is used to send and receive email?", "Email service", ["Spreadsheet", "Mouse pad", "Paint brush"]],
-    ["What stores websites on the Internet?", "Web server", ["Speaker", "Keyboard", "Scanner"]],
-    ["Which one helps find information online?", "Search engine", ["Word processor", "Calculator", "Media player"]],
-    ["What should you not share online?", "Password", ["Favorite color", "School subject", "Weather"]],
-    ["Which one is an example of a web browser?", "Chrome", ["Excel", "Paint", "Notepad"]],
-    ["Which symbol is usually found in an email address?", "@", ["#", "$", "&"]],
-    ["What is downloading?", "Receiving files from the Internet", ["Deleting a file", "Printing a page", "Typing text"]],
-    ["What is uploading?", "Sending files to the Internet", ["Turning off Wi-Fi", "Opening calculator", "Changing wallpaper"]],
-    ["Which network covers a small area like a school lab?", "LAN", ["WAN", "CPU", "ROM"]]
-  ];
-  const ai = [
-    ["AI can help a phone recognize a face.", "True"],
-    ["AI always works without data.", "False"],
-    ["A chatbot is an example of AI.", "True"],
-    ["AI can help recommend videos.", "True"],
-    ["AI means Automatic Ink.", "False"],
-    ["AI can classify pictures.", "True"],
-    ["AI never makes mistakes.", "False"],
-    ["Voice assistants can use AI.", "True"],
-    ["AI is only used in games.", "False"],
-    ["AI can help translate languages.", "True"]
-  ];
-  const hardwareSoftware = [
-    ["Which part stores data permanently?", "Hard disk", ["RAM", "Speaker", "Mouse"]],
-    ["Which memory is temporary?", "RAM", ["ROM", "Printer", "Monitor"]],
-    ["Which one is an operating system?", "Windows", ["Keyboard", "Mouse", "Printer"]],
-    ["Which one protects a computer from viruses?", "Antivirus", ["Joystick", "Scanner", "Projector"]],
-    ["Which part is called the brain of the computer?", "CPU", ["Monitor", "Printer", "Mouse"]],
-    ["Which software helps type documents?", "Word processor", ["Speaker", "Webcam", "CPU"]],
-    ["Which part displays output?", "Monitor", ["Keyboard", "Mouse", "Microphone"]],
-    ["Which one stores instructions for a computer?", "Software", ["Cable", "Desk", "Chair"]],
-    ["Which device prints on paper?", "Printer", ["Monitor", "Scanner", "Mouse"]],
-    ["Which one is used to point and click?", "Mouse", ["Speaker", "Projector", "Printer"]]
-  ];
-  const devices = [
-    ["A microphone is used to input:", "Sound", ["Printed paper", "Display", "Heat"]],
-    ["A scanner changes paper documents into:", "Digital copy", ["Sound", "Electricity", "Internet"]],
-    ["A projector is mainly used to:", "Show output on a large screen", ["Type letters", "Record voice", "Store files"]],
-    ["A webcam captures:", "Video", ["Printed text", "Music output", "Power supply"]],
-    ["A touch screen works as:", "Input and output device", ["Only storage", "Only printer", "Only speaker"]]
-  ];
-  const list = [];
-
-  fullForms.forEach(([shortForm, answer]) => {
-    list.push(makeQuestion(2, "Computer", "Full forms", "mcq", `What does ${shortForm} stand for?`, answer, textOptions(answer, ["Central Power Utility", "Computer Program Unit", "Personal Computer System", "Digital Processing Form"])));
-  });
-
-  internet.forEach(([prompt, answer, distractors]) => {
-    list.push(makeQuestion(2, "Computer", "Internet", "mcq", prompt, answer, textOptions(answer, distractors)));
-  });
-
-  ai.forEach(([prompt, answer]) => {
-    list.push(makeQuestion(2, "Computer", "AI basics", "mcq", prompt, answer, ["True", "False", "Sometimes", "Never"]));
-  });
-
-  hardwareSoftware.forEach(([prompt, answer, distractors]) => {
-    list.push(makeQuestion(2, "Computer", "Hardware/software", "mcq", prompt, answer, textOptions(answer, distractors)));
-  });
-
-  devices.forEach(([prompt, answer, distractors]) => {
-    list.push(makeQuestion(2, "Computer", "Input/output devices", "mcq", prompt, answer, textOptions(answer, distractors)));
-  });
-
-  return list;
-}
-
-function buildLevelThreeComputer() {
-  const mcq = [
-    ["AI basics", "Which type of data can AI use to learn patterns?", "Training data", ["Printer ink", "Mouse wire", "Empty folder"]],
-    ["AI basics", "Which is a responsible use of AI?", "Checking important answers", ["Believing every answer", "Sharing passwords", "Copying blindly"]],
-    ["Internet", "What does HTTPS help provide?", "Secure communication", ["Faster typing", "More RAM", "Louder sound"]],
-    ["Internet", "Which one identifies a device on a network?", "IP address", ["Font size", "Wallpaper", "Brightness"]],
-    ["Hardware/software", "Which component performs calculations?", "CPU", ["Monitor", "Speaker", "Keyboard"]],
-    ["Hardware/software", "Which memory loses data when power is off?", "RAM", ["ROM", "Hard disk", "Pen drive"]],
-    ["Input devices", "Which device reads printed codes from products?", "Barcode reader", ["Projector", "Speaker", "Plotter"]],
-    ["Output devices", "Which device creates hard copy output?", "Printer", ["Scanner", "Mouse", "Microphone"]],
-    ["Full forms", "What does PDF stand for?", "Portable Document Format", ["Printed Data File", "Personal Digital Form", "Program Display File"]],
-    ["Full forms", "What does HTML stand for?", "HyperText Markup Language", ["High Tech Machine Link", "Home Tool Markup List", "Hyper Transfer Main Language"]],
-    ["Internet", "What is a strong password likely to include?", "Letters, numbers, and symbols", ["Only name", "Only 1234", "Only school name"]],
-    ["AI basics", "What is a chatbot designed to do?", "Have text conversations", ["Print papers", "Clean keyboard", "Store electricity"]],
-    ["Hardware/software", "Which one is system software?", "Operating system", ["Mouse", "Speaker", "Printer paper"]],
-    ["Internet", "What does a search engine do?", "Finds information online", ["Controls monitor brightness", "Prints documents", "Records sound"]],
-    ["Output devices", "Which device gives audio output?", "Speaker", ["Keyboard", "Mouse", "Scanner"]],
-    ["Input devices", "Which device captures images for a computer?", "Webcam", ["Printer", "Speaker", "Monitor"]],
-    ["Hardware/software", "Which device is used for long-term storage?", "SSD", ["RAM", "Cache", "Register"]],
-    ["AI basics", "Which task can computer vision help with?", "Recognizing objects in images", ["Sharpening pencils", "Charging battery", "Printing faster"]],
-    ["Internet", "Which one is unsafe online behavior?", "Sharing passwords", ["Logging out", "Using HTTPS", "Asking a teacher"]],
-    ["Full forms", "What does LAN stand for?", "Local Area Network", ["Large Access Number", "Local App Name", "Linked Audio Network"]]
-  ];
-  const tf = [
-    ["AI basics", "AI can help translate languages.", "True"],
-    ["AI basics", "AI systems can make mistakes.", "True"],
-    ["AI basics", "AI stands for Automatic Internet.", "False"],
-    ["Internet", "HTTPS is safer than HTTP for sending private information.", "True"],
-    ["Internet", "A URL is the address of a webpage.", "True"],
-    ["Internet", "A password should be shared with strangers online.", "False"],
-    ["Hardware/software", "An operating system manages computer hardware and software.", "True"],
-    ["Hardware/software", "RAM is permanent storage.", "False"],
-    ["Input devices", "A microphone is an input device.", "True"],
-    ["Output devices", "A printer is an output device.", "True"],
-    ["Full forms", "CPU stands for Central Processing Unit.", "True"],
-    ["Full forms", "WWW stands for World Wide Window.", "False"],
-    ["Internet", "A search engine helps find websites and information.", "True"],
-    ["Hardware/software", "Software can be touched like a keyboard.", "False"],
-    ["AI basics", "Face unlock can use AI.", "True"]
-  ];
-  const fill = [
-    ["Full forms", "Fill in the blank: CPU stands for Central Processing ____.", "unit", ["unit"]],
-    ["Full forms", "Fill in the blank: WWW stands for World Wide ____.", "web", ["web"]],
-    ["Full forms", "Fill in the blank: AI stands for Artificial ____.", "intelligence", ["intelligence"]],
-    ["Full forms", "Fill in the blank: URL stands for Uniform Resource ____.", "locator", ["locator"]],
-    ["Full forms", "Fill in the blank: USB stands for Universal Serial ____.", "bus", ["bus"]],
-    ["Internet", "Fill in the blank: A web page address is called a ____.", "url", ["url"]],
-    ["Internet", "Fill in the blank: A secret word used to log in is a ____.", "password", ["password"]],
-    ["Internet", "Fill in the blank: Sending a file to the Internet is called ____.", "uploading", ["uploading", "upload"]],
-    ["Internet", "Fill in the blank: Receiving a file from the Internet is called ____.", "downloading", ["downloading", "download"]],
-    ["Hardware/software", "Fill in the blank: The brain of the computer is the ____.", "cpu", ["cpu"]],
-    ["Hardware/software", "Fill in the blank: Temporary memory is called ____.", "ram", ["ram"]],
-    ["Hardware/software", "Fill in the blank: Programs and apps are called ____.", "software", ["software"]],
-    ["Input devices", "Fill in the blank: A device used to record voice is a ____.", "microphone", ["microphone", "mic"]],
-    ["Output devices", "Fill in the blank: A device that prints on paper is a ____.", "printer", ["printer"]],
-    ["AI basics", "Fill in the blank: AI learns patterns from ____.", "data", ["data"]]
-  ];
-  const list = [];
-
-  mcq.forEach(([topic, prompt, answer, distractors]) => {
-    list.push(makeQuestion(3, "Computer", topic, "mcq", prompt, answer, textOptions(answer, distractors)));
-  });
-
-  tf.forEach(([topic, prompt, answer]) => {
-    list.push(makeQuestion(3, "Computer", topic, "truefalse", prompt, answer));
-  });
-
-  fill.forEach(([topic, prompt, answer, acceptedAnswers]) => {
-    list.push(makeQuestion(3, "Computer", topic, "fill", prompt, answer, null, acceptedAnswers));
-  });
-
-  return list;
-}
-
-function buildQuestionBank() {
-  return [1, 2, 3].flatMap((level) => [
-    ...buildMathQuestions(level),
-    ...buildComputerQuestions(level)
-  ]);
-}
+const subjects = ["Mixed", "Maths", "Computer", "GK"];
+const targetPulls = 5;
+const app = document.getElementById("app");
 
 const state = {
   screen: "setup",
   level: 1,
-  subject: "All",
+  subject: "Mixed",
   tournament: null,
   activeMatch: null,
   questionQueue: [],
   questionIndex: { left: 0, right: 1 },
   answers: emptyAnswers(),
   scores: { left: 0, right: 0 },
-  message: "Lock an answer to check it instantly.",
+  message: "Tap an option to answer instantly.",
   winner: null
 };
 
-const app = document.getElementById("app");
-const targetPulls = 5;
+const questions = buildQuestionBank();
 
 function emptyAnswers() {
   return {
-    left: { value: "", submitted: false, correct: null },
-    right: { value: "", submitted: false, correct: null }
+    left: { selected: null, submitted: false, correct: null },
+    right: { selected: null, submitted: false, correct: null }
   };
 }
 
 function shuffle(items) {
   return [...items].sort(() => Math.random() - 0.5);
+}
+
+function makeQuestion(level, subject, topic, prompt, answer, distractors) {
+  const safeAnswer = String(answer);
+  const safeDistractors = distractors.map(String).filter((item) => item !== safeAnswer).slice(0, 3);
+
+  return {
+    level,
+    subject,
+    topic,
+    type: "mcq",
+    prompt,
+    answer: safeAnswer,
+    options: shuffle([safeAnswer, ...safeDistractors])
+  };
+}
+
+function numberOptions(answer, spread = 4) {
+  const values = new Set([answer]);
+  let step = 1;
+
+  while (values.size < 4) {
+    values.add(Math.max(0, answer + step * spread));
+    if (values.size < 4) values.add(Math.max(0, answer - step * spread));
+    step += 1;
+  }
+
+  return [...values].filter((value) => value !== answer).slice(0, 3);
+}
+
+function buildQuestionBank() {
+  return [1, 2, 3].flatMap((level) => [
+    ...buildMathQuestions(level),
+    ...buildComputerQuestions(level),
+    ...buildGkQuestions(level)
+  ]);
+}
+
+function buildMathQuestions(level) {
+  const list = [];
+
+  if (level === 1) {
+    for (let i = 0; i < 10; i += 1) {
+      const a = 12 + i * 2;
+      const b = 5 + (i % 6);
+      list.push(makeQuestion(1, "Maths", "Addition", `What is ${a} + ${b}?`, a + b, numberOptions(a + b, 2)));
+    }
+    for (let i = 0; i < 9; i += 1) {
+      const answer = 8 + i;
+      const b = 4 + (i % 5);
+      list.push(makeQuestion(1, "Maths", "Subtraction", `What is ${answer + b} - ${b}?`, answer, numberOptions(answer, 2)));
+    }
+    for (let i = 0; i < 8; i += 1) {
+      const a = 2 + (i % 4);
+      const b = 3 + i;
+      list.push(makeQuestion(1, "Maths", "Multiplication", `What is ${a} x ${b}?`, a * b, numberOptions(a * b, a)));
+    }
+    for (let i = 0; i < 8; i += 1) {
+      const answer = 3 + i;
+      const divisor = 2 + (i % 4);
+      list.push(makeQuestion(1, "Maths", "Division", `What is ${answer * divisor} divided by ${divisor}?`, answer, numberOptions(answer, 1)));
+    }
+  }
+
+  if (level === 2) {
+    for (let i = 0; i < 9; i += 1) {
+      const a = 42 + i * 7;
+      const b = 18 + i * 3;
+      list.push(makeQuestion(2, "Maths", "Addition", `What is ${a} + ${b}?`, a + b, numberOptions(a + b, 5)));
+    }
+    for (let i = 0; i < 9; i += 1) {
+      const answer = 35 + i * 4;
+      const b = 12 + i * 2;
+      list.push(makeQuestion(2, "Maths", "Subtraction", `What is ${answer + b} - ${b}?`, answer, numberOptions(answer, 4)));
+    }
+    for (let i = 0; i < 9; i += 1) {
+      const a = 5 + (i % 6);
+      const b = 6 + i;
+      list.push(makeQuestion(2, "Maths", "Multiplication", `What is ${a} x ${b}?`, a * b, numberOptions(a * b, a)));
+    }
+    for (let i = 0; i < 8; i += 1) {
+      const answer = 6 + i;
+      const divisor = 4 + (i % 5);
+      list.push(makeQuestion(2, "Maths", "Division", `What is ${answer * divisor} divided by ${divisor}?`, answer, numberOptions(answer, 2)));
+    }
+  }
+
+  if (level === 3) {
+    for (let i = 0; i < 9; i += 1) {
+      const a = 85 + i * 8;
+      const b = 34 + i * 5;
+      list.push(makeQuestion(3, "Maths", "Addition", `What is ${a} + ${b}?`, a + b, numberOptions(a + b, 7)));
+    }
+    for (let i = 0; i < 9; i += 1) {
+      const answer = 64 + i * 6;
+      const b = 25 + i * 3;
+      list.push(makeQuestion(3, "Maths", "Subtraction", `What is ${answer + b} - ${b}?`, answer, numberOptions(answer, 6)));
+    }
+    for (let i = 0; i < 9; i += 1) {
+      const a = 8 + (i % 6);
+      const b = 7 + i;
+      list.push(makeQuestion(3, "Maths", "Multiplication", `What is ${a} x ${b}?`, a * b, numberOptions(a * b, a)));
+    }
+    for (let i = 0; i < 8; i += 1) {
+      const answer = 8 + i;
+      const divisor = 5 + (i % 6);
+      list.push(makeQuestion(3, "Maths", "Division", `What is ${answer * divisor} divided by ${divisor}?`, answer, numberOptions(answer, 2)));
+    }
+  }
+
+  return list.slice(0, 35);
+}
+
+function buildComputerQuestions(level) {
+  const levelOne = [
+    ["Input devices", "Which one is an input device?", "Keyboard", ["Monitor", "Speaker", "Printer"]],
+    ["Input devices", "Which device is used to click?", "Mouse", ["Monitor", "Printer", "Speaker"]],
+    ["Input devices", "Which device records voice?", "Microphone", ["Monitor", "Printer", "Projector"]],
+    ["Input devices", "Which device scans paper?", "Scanner", ["Speaker", "Monitor", "Printer"]],
+    ["Input devices", "Which device captures video?", "Webcam", ["Printer", "Speaker", "Projector"]],
+    ["Output devices", "Which one is an output device?", "Monitor", ["Keyboard", "Mouse", "Scanner"]],
+    ["Output devices", "Which device prints on paper?", "Printer", ["Mouse", "Keyboard", "Microphone"]],
+    ["Output devices", "Which device gives sound output?", "Speaker", ["Keyboard", "Mouse", "Scanner"]],
+    ["Output devices", "Which device shows a large screen image?", "Projector", ["Mouse", "Keyboard", "Scanner"]],
+    ["Output devices", "Which device shows text and pictures?", "Monitor", ["Mouse", "Keyboard", "Microphone"]],
+    ["Hardware/software", "Which one can you touch?", "Keyboard", ["Paint", "Browser", "Calculator"]],
+    ["Hardware/software", "Which one is software?", "MS Paint", ["Mouse", "Printer", "Monitor"]],
+    ["Hardware/software", "Which part is called the brain of the computer?", "CPU", ["Mouse", "Printer", "Speaker"]],
+    ["Hardware/software", "Which one stores files?", "Hard disk", ["Speaker", "Monitor", "Keyboard"]],
+    ["Hardware/software", "Which one is an app?", "Calculator", ["Mouse", "Keyboard", "Printer"]],
+    ["Internet", "What connects many computers around the world?", "Internet", ["Printer", "Mouse", "Speaker"]],
+    ["Internet", "Which app opens websites?", "Web browser", ["Paint", "Calculator", "Notepad"]],
+    ["Internet", "Which one is used to search online?", "Search engine", ["Keyboard", "Speaker", "Printer"]],
+    ["Internet", "What should you keep secret online?", "Password", ["Favorite color", "Class name", "School subject"]],
+    ["Internet", "Which symbol is used in email addresses?", "@", ["#", "$", "&"]],
+    ["Full forms", "What does PC stand for?", "Personal Computer", ["Power Cable", "Print Copy", "Program Card"]],
+    ["Full forms", "What does CPU stand for?", "Central Processing Unit", ["Computer Power Unit", "Central Program User", "Control Print Unit"]],
+    ["Full forms", "What does USB stand for?", "Universal Serial Bus", ["United System Box", "User Sound Button", "Universal Screen Board"]],
+    ["Full forms", "What does WWW stand for?", "World Wide Web", ["World Web Window", "Wide World Wire", "Web World Word"]],
+    ["Full forms", "What does AI stand for?", "Artificial Intelligence", ["Automatic Internet", "Active Input", "Advanced Ink"]],
+    ["AI basics", "Which one can be an AI helper?", "Chatbot", ["Printer", "Mouse pad", "Desk"]],
+    ["AI basics", "AI can help computers recognize:", "Patterns", ["Chairs", "Chalk dust", "Electric wire only"]],
+    ["AI basics", "Which one can use AI?", "Voice assistant", ["Pencil", "Desk", "Duster"]],
+    ["AI basics", "AI means computers can act somewhat like:", "Human thinking", ["Paper", "Ink", "Chalk"]],
+    ["AI basics", "Which is a smart use of AI?", "Ask and check answers", ["Share password", "Copy without reading", "Ignore teacher"]],
+    ["Hardware/software", "Which one is hardware?", "Monitor", ["Windows", "Paint", "Game app"]],
+    ["Hardware/software", "Which program opens websites?", "Web browser", ["Mouse", "Keyboard", "CPU"]],
+    ["Internet", "What is a website address called?", "URL", ["CPU", "RAM", "USB"]],
+    ["Input devices", "Which device can be used for games?", "Joystick", ["Printer", "Speaker", "Projector"]],
+    ["Output devices", "Which device gives music output?", "Headphones", ["Scanner", "Mouse", "Keyboard"]]
+  ];
+
+  const levelTwo = [
+    ["Input devices", "Which device is used to type letters?", "Keyboard", ["Speaker", "Monitor", "Printer"]],
+    ["Input devices", "Which device captures your photo?", "Webcam", ["Printer", "Speaker", "Projector"]],
+    ["Input devices", "Which device is used to select items on screen?", "Mouse", ["Monitor", "Speaker", "Printer"]],
+    ["Input devices", "Which device reads barcodes?", "Barcode reader", ["Projector", "Speaker", "Monitor"]],
+    ["Input devices", "Which device records sound?", "Microphone", ["Printer", "Monitor", "Plotter"]],
+    ["Output devices", "Which one shows output?", "Monitor", ["Mouse", "Keyboard", "Scanner"]],
+    ["Output devices", "Which one gives printed output?", "Printer", ["Mouse", "Keyboard", "Microphone"]],
+    ["Output devices", "Which one gives audio output?", "Speaker", ["Scanner", "Mouse", "Keyboard"]],
+    ["Output devices", "Which one is used in classrooms for big display?", "Projector", ["Mouse", "CPU", "Scanner"]],
+    ["Output devices", "Which one can print drawings on large paper?", "Plotter", ["Keyboard", "Mouse", "Microphone"]],
+    ["Hardware/software", "Which memory is temporary?", "RAM", ["Hard disk", "Printer", "Mouse"]],
+    ["Hardware/software", "Which one is permanent storage?", "Hard disk", ["RAM", "Speaker", "Monitor"]],
+    ["Hardware/software", "Which one is system software?", "Windows", ["Keyboard", "Mouse", "Printer"]],
+    ["Hardware/software", "Which software protects from viruses?", "Antivirus", ["Speaker", "Scanner", "Monitor"]],
+    ["Hardware/software", "Which software helps write documents?", "Word processor", ["Mouse", "Printer", "Webcam"]],
+    ["Internet", "Which one is a web browser?", "Chrome", ["Paint", "Calculator", "WordPad"]],
+    ["Internet", "What is downloading?", "Receiving a file from Internet", ["Printing a file", "Typing text", "Deleting a folder"]],
+    ["Internet", "What is uploading?", "Sending a file to Internet", ["Turning off Wi-Fi", "Opening Paint", "Changing volume"]],
+    ["Internet", "Which network is usually inside a school lab?", "LAN", ["CPU", "ROM", "PDF"]],
+    ["Internet", "Which website address starts securely?", "https://", ["cpu://", "ram://", "paint://"]],
+    ["Full forms", "What does RAM stand for?", "Random Access Memory", ["Read Access Machine", "Run Active Memory", "Random App Monitor"]],
+    ["Full forms", "What does ROM stand for?", "Read Only Memory", ["Run Only Machine", "Random Output Memory", "Read Open Monitor"]],
+    ["Full forms", "What does URL stand for?", "Uniform Resource Locator", ["Universal Record List", "User Resource Line", "Uniform RAM Link"]],
+    ["Full forms", "What does PDF stand for?", "Portable Document Format", ["Print Data File", "Personal Digital Form", "Program Display Format"]],
+    ["Full forms", "What does LAN stand for?", "Local Area Network", ["Large Access Number", "Local App Name", "Linked Audio Network"]],
+    ["AI basics", "Which one is an example of AI?", "Chatbot", ["Keyboard", "Printer", "Monitor stand"]],
+    ["AI basics", "AI can help translate:", "Languages", ["Tables", "Chairs", "Dusters"]],
+    ["AI basics", "AI can recommend videos using:", "Patterns", ["Chalk", "Wire color", "Desk size"]],
+    ["AI basics", "AI can make mistakes, so we should:", "Check answers", ["Trust always", "Share passwords", "Never read"]],
+    ["AI basics", "Face unlock can use:", "AI", ["Printer ink", "Speaker wire", "Keyboard cover"]],
+    ["Internet", "Which one should be strong?", "Password", ["Wallpaper", "Mouse pad", "Folder color"]],
+    ["Hardware/software", "Which one is an operating system?", "Windows", ["Keyboard", "Mouse", "Projector"]],
+    ["Output devices", "Which output device is worn on ears?", "Headphones", ["Mouse", "Scanner", "Keyboard"]],
+    ["Input devices", "Which input device can work by touch?", "Touch screen", ["Printer", "Speaker", "Projector"]],
+    ["Internet", "What helps find information online?", "Search engine", ["Paint brush", "Speaker", "Mouse wire"]]
+  ];
+
+  const levelThree = [
+    ["Hardware/software", "Which part performs calculations?", "CPU", ["Monitor", "Speaker", "Keyboard"]],
+    ["Hardware/software", "Which memory is cleared when power is off?", "RAM", ["ROM", "SSD", "Hard disk"]],
+    ["Hardware/software", "Which one stores data for a long time?", "SSD", ["RAM", "Cache", "Register"]],
+    ["Hardware/software", "Which one is application software?", "Web browser", ["CPU", "RAM", "Mouse"]],
+    ["Hardware/software", "Which one controls computer hardware?", "Operating system", ["Printer", "Keyboard", "Speaker"]],
+    ["Input devices", "Which device captures printed text as digital image?", "Scanner", ["Printer", "Speaker", "Monitor"]],
+    ["Input devices", "Which device records voice?", "Microphone", ["Projector", "Printer", "Speaker"]],
+    ["Input devices", "Which device can read product codes?", "Barcode reader", ["Plotter", "Speaker", "Monitor"]],
+    ["Input devices", "Which device is often used for video calls?", "Webcam", ["Printer", "Projector", "Speaker"]],
+    ["Input devices", "Which device is used to point and click?", "Mouse", ["Printer", "Speaker", "Monitor"]],
+    ["Output devices", "Which device creates hard copy?", "Printer", ["Mouse", "Keyboard", "Scanner"]],
+    ["Output devices", "Which device gives sound output?", "Speaker", ["Keyboard", "Mouse", "Scanner"]],
+    ["Output devices", "Which device shows images on a wall?", "Projector", ["Scanner", "Keyboard", "Mouse"]],
+    ["Output devices", "Which device shows visual output?", "Monitor", ["Mouse", "Keyboard", "Microphone"]],
+    ["Output devices", "Which output device can print large maps?", "Plotter", ["Webcam", "Mouse", "Keyboard"]],
+    ["Internet", "What does HTTPS help provide?", "Secure communication", ["More keyboard speed", "More screen size", "More sound"]],
+    ["Internet", "What is an IP address used for?", "Identifying a device on a network", ["Changing wallpaper", "Printing images", "Typing letters"]],
+    ["Internet", "Which one is unsafe online?", "Sharing passwords", ["Logging out", "Using HTTPS", "Asking a teacher"]],
+    ["Internet", "What does a search engine do?", "Finds information online", ["Controls brightness", "Prints paper", "Records sound"]],
+    ["Internet", "What is a URL?", "Address of a web page", ["Type of keyboard", "Sound device", "Drawing tool"]],
+    ["Full forms", "What does HTML stand for?", "HyperText Markup Language", ["High Text Machine Link", "Home Tool Main List", "Hyper Transfer Machine Language"]],
+    ["Full forms", "What does HTTP stand for?", "HyperText Transfer Protocol", ["High Text Typing Program", "Home Tool Transfer Page", "Hyper Tool Text Process"]],
+    ["Full forms", "What does IP stand for?", "Internet Protocol", ["Internal Program", "Input Printer", "Internet Printer"]],
+    ["Full forms", "What does ICT stand for?", "Information and Communication Technology", ["Internet Computer Tool", "Input Control Type", "Information Cable Transfer"]],
+    ["Full forms", "What does GPS stand for?", "Global Positioning System", ["General Program Software", "Global Printer Service", "Graphical Paint System"]],
+    ["AI basics", "AI learns patterns from:", "Data", ["Chalk", "Desk", "Duster"]],
+    ["AI basics", "Which task can AI help with?", "Recognizing pictures", ["Sharpening pencils", "Cleaning board", "Opening windows"]],
+    ["AI basics", "Which is a responsible use of AI?", "Check important answers", ["Copy without reading", "Share password", "Believe everything"]],
+    ["AI basics", "A chatbot is designed to:", "Have text conversations", ["Print papers", "Clean keyboards", "Store electricity"]],
+    ["AI basics", "Voice assistants can use:", "AI", ["Only paper", "Only chalk", "Only dusters"]],
+    ["Internet", "Which one is needed to join Wi-Fi safely?", "Password", ["Printer ink", "Mouse pad", "Font color"]],
+    ["Hardware/software", "Which one is software?", "Antivirus", ["Monitor", "Keyboard", "Printer"]],
+    ["Internet", "What is uploading?", "Sending files to Internet", ["Deleting text", "Printing notes", "Changing sound"]],
+    ["Internet", "What is downloading?", "Receiving files from Internet", ["Typing letters", "Scanning paper", "Moving mouse"]],
+    ["Full forms", "What does USB stand for?", "Universal Serial Bus", ["User System Box", "United Screen Board", "Universal Software Button"]]
+  ];
+
+  return (level === 1 ? levelOne : level === 2 ? levelTwo : levelThree).map(([topic, prompt, answer, distractors]) =>
+    makeQuestion(level, "Computer", topic, prompt, answer, distractors)
+  );
+}
+
+function buildGkQuestions(level) {
+  const levelOne = [
+    ["Nepal", "What is the capital city of Nepal?", "Kathmandu", ["Pokhara", "Biratnagar", "Lalitpur"]],
+    ["Nepal", "Which is the national flag shape of Nepal?", "Two triangles", ["Rectangle", "Circle", "Square"]],
+    ["Nepal", "Which mountain is the highest in the world?", "Mount Everest", ["Annapurna", "Machhapuchhre", "Dhaulagiri"]],
+    ["Nepal", "What is the national color seen in Nepal's flag?", "Crimson red", ["Purple", "Orange", "Brown"]],
+    ["Nepal", "Which animal is Nepal's national animal?", "Cow", ["Tiger", "Yak", "Horse"]],
+    ["Nepal", "Which bird is Nepal's national bird?", "Danphe", ["Crow", "Pigeon", "Eagle"]],
+    ["Nepal", "Which flower is Nepal's national flower?", "Rhododendron", ["Rose", "Lotus", "Sunflower"]],
+    ["Nepal", "Which language is the official language of Nepal?", "Nepali", ["Hindi", "English", "French"]],
+    ["Nepal", "Which city is famous for Phewa Lake?", "Pokhara", ["Dharan", "Janakpur", "Butwal"]],
+    ["Nepal", "Which temple is in Kathmandu and is famous for Lord Shiva?", "Pashupatinath", ["Muktinath", "Manakamana", "Bindabasini"]],
+    ["Geography", "Which planet do we live on?", "Earth", ["Mars", "Jupiter", "Venus"]],
+    ["Geography", "What do we call a large body of water?", "Ocean", ["Hill", "Road", "Forest"]],
+    ["Geography", "What rises in the east?", "Sun", ["Moon", "Star", "Cloud"]],
+    ["Geography", "Which direction is opposite of north?", "South", ["East", "West", "Up"]],
+    ["Geography", "What do we use to see places on paper?", "Map", ["Spoon", "Chair", "Clock"]],
+    ["Science", "Which organ helps us see?", "Eyes", ["Ears", "Hands", "Feet"]],
+    ["Science", "Which organ helps us hear?", "Ears", ["Eyes", "Nose", "Hands"]],
+    ["Science", "What do plants need to grow?", "Water", ["Plastic", "Smoke", "Stone only"]],
+    ["Science", "Which gas do humans breathe in?", "Oxygen", ["Smoke", "Dust", "Steam"]],
+    ["Science", "Which animal gives us milk?", "Cow", ["Crow", "Tiger", "Snake"]],
+    ["Community", "Who teaches students in school?", "Teacher", ["Pilot", "Farmer", "Driver"]],
+    ["Community", "Who treats sick people?", "Doctor", ["Carpenter", "Tailor", "Painter"]],
+    ["Community", "Who grows crops?", "Farmer", ["Doctor", "Pilot", "Police"]],
+    ["Community", "Who controls traffic?", "Traffic police", ["Chef", "Nurse", "Singer"]],
+    ["Community", "Where do students study?", "School", ["Hospital", "Airport", "Market"]],
+    ["Sports", "How many players are there in one football team on the field?", "11", ["5", "7", "15"]],
+    ["Sports", "Which sport uses a bat and ball?", "Cricket", ["Football", "Swimming", "Running"]],
+    ["Sports", "Which game is played with a shuttlecock?", "Badminton", ["Cricket", "Football", "Chess"]],
+    ["Sports", "Which game is played on a board with kings and queens?", "Chess", ["Football", "Cricket", "Kabaddi"]],
+    ["Sports", "What do players try to score in football?", "Goal", ["Run", "Wicket", "Checkmate"]],
+    ["Culture", "Which festival is known as the festival of lights?", "Tihar", ["Holi", "Teej", "Maghe Sankranti"]],
+    ["Culture", "Which festival is famous for tika and jamara?", "Dashain", ["Tihar", "Holi", "Buddha Jayanti"]],
+    ["Culture", "Which festival uses many colors?", "Holi", ["Tihar", "Dashain", "Teej"]],
+    ["Culture", "Which Nepali food is common with rice and lentil soup?", "Dal bhat", ["Pizza", "Burger", "Noodles only"]],
+    ["Culture", "Which item is worn on the forehead during Dashain?", "Tika", ["Cap", "Gloves", "Shoes"]]
+  ];
+
+  const levelTwo = [
+    ["Nepal", "Which province is Kathmandu in?", "Bagmati Province", ["Gandaki Province", "Koshi Province", "Lumbini Province"]],
+    ["Nepal", "Which city is known as the birthplace of Lord Buddha?", "Lumbini", ["Pokhara", "Dharan", "Bhaktapur"]],
+    ["Nepal", "Which lake is famous in Pokhara?", "Phewa Lake", ["Rara Lake", "Tilicho Lake", "Begnas Lake"]],
+    ["Nepal", "Which lake is the largest lake of Nepal?", "Rara Lake", ["Phewa Lake", "Begnas Lake", "Gosaikunda"]],
+    ["Nepal", "Which river is one of the major rivers of Nepal?", "Koshi", ["Nile", "Amazon", "Thames"]],
+    ["Nepal", "Which mountain range is Nepal famous for?", "Himalayas", ["Andes", "Alps", "Rockies"]],
+    ["Nepal", "Which place is famous for tea gardens in Nepal?", "Ilam", ["Janakpur", "Birgunj", "Nepalgunj"]],
+    ["Nepal", "Which city is famous for Janaki Temple?", "Janakpur", ["Pokhara", "Dharan", "Butwal"]],
+    ["Nepal", "Which place is famous for Muktinath Temple?", "Mustang", ["Jhapa", "Chitwan", "Kailali"]],
+    ["Nepal", "Which national park is famous for one-horned rhinoceros?", "Chitwan National Park", ["Sagarmatha National Park", "Rara National Park", "Shivapuri National Park"]],
+    ["Geography", "Which is the largest continent?", "Asia", ["Africa", "Europe", "Australia"]],
+    ["Geography", "Which is the smallest continent?", "Australia", ["Asia", "Africa", "Europe"]],
+    ["Geography", "Which ocean is the largest?", "Pacific Ocean", ["Indian Ocean", "Atlantic Ocean", "Arctic Ocean"]],
+    ["Geography", "What do we call a drawing of Earth on a flat surface?", "Map", ["Globe", "Compass", "Scale"]],
+    ["Geography", "What do we call half of Earth?", "Hemisphere", ["Island", "Valley", "River"]],
+    ["Science", "What is the main source of heat and light for Earth?", "Sun", ["Moon", "Cloud", "Wind"]],
+    ["Science", "How many legs does an insect usually have?", "6", ["4", "8", "10"]],
+    ["Science", "Which part of a plant makes food?", "Leaves", ["Roots", "Stem", "Flower"]],
+    ["Science", "Which sense organ is used to smell?", "Nose", ["Eyes", "Ears", "Skin"]],
+    ["Science", "Water changes into ice when it is:", "Frozen", ["Heated", "Burned", "Mixed with sand"]],
+    ["Community", "Who helps keep law and order?", "Police", ["Farmer", "Tailor", "Singer"]],
+    ["Community", "Who flies an airplane?", "Pilot", ["Doctor", "Teacher", "Chef"]],
+    ["Community", "Who cooks food in a restaurant?", "Chef", ["Driver", "Nurse", "Engineer"]],
+    ["Community", "Who builds houses?", "Mason", ["Pilot", "Doctor", "Singer"]],
+    ["Community", "Who delivers letters and parcels?", "Postman", ["Farmer", "Carpenter", "Painter"]],
+    ["Sports", "Which country is famous for inventing cricket?", "England", ["Nepal", "Brazil", "Japan"]],
+    ["Sports", "In cricket, what does a bowler try to hit?", "Wicket", ["Goalpost", "Net", "Basket"]],
+    ["Sports", "Which sport uses a net and a volleyball?", "Volleyball", ["Chess", "Cricket", "Running"]],
+    ["Sports", "Which sport is played with a racket?", "Badminton", ["Football", "Kabaddi", "Cricket"]],
+    ["Sports", "Which game is Nepal's men's national cricket team known for?", "Cricket", ["Ice hockey", "Baseball", "Rugby"]],
+    ["Culture", "Which festival honors brothers and sisters in Nepal?", "Bhai Tika", ["Holi", "Teej", "Dashain only"]],
+    ["Culture", "Which festival is celebrated by women with songs and fasting?", "Teej", ["Tihar", "Holi", "Maghe Sankranti"]],
+    ["Culture", "Which Nepali calendar month usually starts the new year?", "Baisakh", ["Kartik", "Magh", "Ashadh"]],
+    ["Culture", "Which food is popular as a Nepali dumpling?", "Momo", ["Pasta", "Sushi", "Taco"]],
+    ["Culture", "Which musical instrument is traditional in Nepal?", "Madal", ["Guitar only", "Piano only", "Trumpet only"]]
+  ];
+
+  const levelThree = [
+    ["Nepal", "What is the official name of Nepal?", "Federal Democratic Republic of Nepal", ["Kingdom of Nepal", "Republic of Kathmandu", "Himalayan State of Nepal"]],
+    ["Nepal", "How many provinces are there in Nepal?", "7", ["5", "6", "8"]],
+    ["Nepal", "Which is the highest mountain in Nepal?", "Mount Everest", ["Annapurna", "Dhaulagiri", "Manaslu"]],
+    ["Nepal", "Which is the deepest lake of Nepal?", "Shey Phoksundo Lake", ["Phewa Lake", "Begnas Lake", "Rara Lake"]],
+    ["Nepal", "Which place is famous for Sagarmatha National Park?", "Solukhumbu", ["Jhapa", "Parsa", "Banke"]],
+    ["Nepal", "Which city is called the city of temples?", "Kathmandu", ["Pokhara", "Biratnagar", "Nepalgunj"]],
+    ["Nepal", "Which district is famous for tea in Nepal?", "Ilam", ["Kailali", "Parsa", "Rupandehi"]],
+    ["Nepal", "Which river is also called Saptakoshi?", "Koshi", ["Bagmati", "Karnali", "Seti"]],
+    ["Nepal", "Which valley includes Kathmandu, Lalitpur, and Bhaktapur?", "Kathmandu Valley", ["Pokhara Valley", "Dang Valley", "Surkhet Valley"]],
+    ["Nepal", "Which place is famous for wildlife safari in Nepal?", "Chitwan", ["Mustang", "Dolpa", "Manang"]],
+    ["Geography", "Which line divides Earth into northern and southern halves?", "Equator", ["Prime Meridian", "Tropic of Cancer", "Arctic Circle"]],
+    ["Geography", "Which direction does the sun rise from?", "East", ["West", "North", "South"]],
+    ["Geography", "Which is the largest ocean?", "Pacific Ocean", ["Indian Ocean", "Atlantic Ocean", "Arctic Ocean"]],
+    ["Geography", "Which continent is Nepal located in?", "Asia", ["Europe", "Africa", "Australia"]],
+    ["Geography", "What is a globe?", "A model of Earth", ["A type of map book", "A mountain tool", "A weather machine"]],
+    ["Science", "Which planet is known as the Red Planet?", "Mars", ["Venus", "Jupiter", "Saturn"]],
+    ["Science", "Which gas do plants take in for photosynthesis?", "Carbon dioxide", ["Oxygen", "Nitrogen", "Helium"]],
+    ["Science", "Which organ pumps blood?", "Heart", ["Lungs", "Brain", "Stomach"]],
+    ["Science", "Which force pulls objects toward Earth?", "Gravity", ["Friction", "Sound", "Light"]],
+    ["Science", "What is H2O commonly called?", "Water", ["Salt", "Oxygen", "Sugar"]],
+    ["Community", "Who designs buildings?", "Architect", ["Doctor", "Pilot", "Farmer"]],
+    ["Community", "Who repairs electrical wiring?", "Electrician", ["Tailor", "Chef", "Nurse"]],
+    ["Community", "Who helps in a hospital with patient care?", "Nurse", ["Driver", "Carpenter", "Singer"]],
+    ["Community", "Who writes news reports?", "Journalist", ["Farmer", "Pilot", "Mason"]],
+    ["Community", "Who argues cases in court?", "Lawyer", ["Chef", "Tailor", "Driver"]],
+    ["Sports", "How many players are on one volleyball team on court?", "6", ["5", "7", "11"]],
+    ["Sports", "Which sport has checkmate?", "Chess", ["Football", "Cricket", "Badminton"]],
+    ["Sports", "Which sport has runs and wickets?", "Cricket", ["Football", "Volleyball", "Chess"]],
+    ["Sports", "Which sport has goals and goalkeepers?", "Football", ["Cricket", "Chess", "Swimming"]],
+    ["Sports", "Which sport is played in a swimming pool?", "Swimming", ["Cricket", "Chess", "Kabaddi"]],
+    ["Culture", "Which festival is also called Deepawali in Nepal?", "Tihar", ["Dashain", "Holi", "Teej"]],
+    ["Culture", "Which festival celebrates Buddha's birth?", "Buddha Jayanti", ["Holi", "Dashain", "Tihar"]],
+    ["Culture", "Which festival is linked with colors?", "Holi", ["Teej", "Tihar", "Dashain"]],
+    ["Culture", "Which Nepali food includes rice, lentil soup, and vegetables?", "Dal bhat tarkari", ["Pizza", "Burger", "Pasta"]],
+    ["Culture", "Which traditional Nepali instrument is a drum?", "Madal", ["Flute only", "Keyboard", "Guitar only"]]
+  ];
+
+  return (level === 1 ? levelOne : level === 2 ? levelTwo : levelThree).map(([topic, prompt, answer, distractors]) =>
+    makeQuestion(level, "GK", topic, prompt, answer, distractors)
+  );
 }
 
 function createTournament() {
@@ -398,7 +401,7 @@ function createTournament() {
 
 function getQuestionList() {
   return questions.filter((question) => {
-    const subjectMatches = state.subject === "All" || question.subject === state.subject;
+    const subjectMatches = state.subject === "Mixed" || question.subject === state.subject;
     return question.level === state.level && subjectMatches;
   });
 }
@@ -410,16 +413,6 @@ function prepareQuestionQueue() {
 
 function getSideQuestion(side) {
   return state.questionQueue[state.questionIndex[side] % state.questionQueue.length];
-}
-
-function checkAnswer(question, value) {
-  const normalized = String(value).trim().toLowerCase();
-  if (question.type === "fill") {
-    return (question.acceptedAnswers || [question.answer]).some(
-      (answer) => String(answer).trim().toLowerCase() === normalized
-    );
-  }
-  return String(question.answer).trim().toLowerCase() === normalized;
 }
 
 function playTone(frequency, duration, type = "sine") {
@@ -441,12 +434,12 @@ function playTone(frequency, duration, type = "sine") {
 }
 
 function correctSound() {
-  playTone(660, 0.12, "triangle");
-  setTimeout(() => playTone(880, 0.16, "triangle"), 90);
+  playTone(660, 0.1, "triangle");
+  setTimeout(() => playTone(880, 0.12, "triangle"), 80);
 }
 
 function wrongSound() {
-  playTone(180, 0.2, "sawtooth");
+  playTone(180, 0.18, "sawtooth");
 }
 
 function winSound() {
@@ -478,7 +471,7 @@ function playMatch(matchId) {
   prepareQuestionQueue();
   state.answers = emptyAnswers();
   state.scores = { left: 0, right: 0 };
-  state.message = "Lock an answer to check it instantly.";
+  state.message = "Tap an option to answer instantly.";
   state.winner = null;
   state.screen = "match";
   render();
@@ -496,26 +489,17 @@ function goHome() {
   render();
 }
 
-function selectAnswer(side, value) {
-  if (state.answers[side].submitted || state.winner) return;
-  state.answers[side].value = value;
-  render();
-}
-
-function typeFillAnswer(side, value) {
-  if (state.answers[side].submitted || state.winner) return;
-  state.answers[side].value = value;
-}
-
-function submitAnswer(side) {
+function chooseOption(side, optionIndex) {
   const answer = state.answers[side];
-  if (answer.submitted || !answer.value.trim() || state.winner) return;
+  if (answer.submitted || state.winner) return;
 
   const question = getSideQuestion(side);
-  const isCorrect = checkAnswer(question, answer.value);
+  const selected = question.options[optionIndex];
+  const isCorrect = selected === question.answer;
   const [leftTeam, rightTeam] = state.activeMatch.teams;
   const team = side === "left" ? leftTeam : rightTeam;
 
+  answer.selected = selected;
   answer.submitted = true;
   answer.correct = isCorrect;
 
@@ -534,7 +518,7 @@ function submitAnswer(side) {
       return;
     }
   } else {
-    state.message = `${team.name} House is wrong. Try the next question.`;
+    state.message = `${team.name} House is wrong. Correct answer: ${question.answer}.`;
     wrongSound();
   }
 
@@ -547,7 +531,7 @@ function advanceSide(side) {
 
   const step = state.questionQueue.length > 1 ? 2 : 1;
   state.questionIndex[side] = (state.questionIndex[side] + step) % state.questionQueue.length;
-  state.answers[side] = { value: "", submitted: false, correct: null };
+  state.answers[side] = { selected: null, submitted: false, correct: null };
   render();
 }
 
@@ -666,13 +650,13 @@ function bracketScreen() {
   `;
 }
 
-function questionCard(question, side) {
+function questionCard(question) {
   return `
-    <section class="side-question ${side}">
+    <section class="side-question">
       <div class="question-tags">
         <span>${question.subject}</span>
         <span>${question.topic}</span>
-        <span>${question.type === "fill" ? "Fill blank" : question.type === "truefalse" ? "True/False" : "MCQ"}</span>
+        <span>MCQ</span>
       </div>
       <h2>${question.prompt}</h2>
     </section>
@@ -681,9 +665,8 @@ function questionCard(question, side) {
 
 function answerPanel(side, team, question) {
   const answer = state.answers[side];
-  const options = question.type === "truefalse" ? ["True", "False"] : question.options;
   const feedbackClass = answer.correct === true ? "correct" : answer.correct === false ? "wrong" : "";
-  const feedbackText = answer.correct === true ? "Correct" : answer.correct === false ? `Wrong - Answer: ${question.answer}` : "Ready";
+  const feedbackText = answer.correct === true ? "Correct" : answer.correct === false ? `Wrong - Answer: ${question.answer}` : "Tap an option";
 
   return `
     <section class="answer-panel ${feedbackClass}" style="--team-color:${team.color}">
@@ -693,36 +676,32 @@ function answerPanel(side, team, question) {
         <p>${team.chant}</p>
       </div>
 
-      ${questionCard(question, side)}
+      ${questionCard(question)}
 
-      ${question.type === "fill" ? `
-        <input
-          class="fill-input"
-          ${answer.submitted ? "disabled" : ""}
-          value="${escapeHtml(answer.value)}"
-          placeholder="Write answer"
-          oninput="typeFillAnswer('${side}', this.value)"
-        />
-      ` : `
-        <div class="answers">
-          ${options.map((option) => `
+      <div class="answers">
+        ${question.options.map((option, index) => {
+          const selected = answer.selected === option;
+          const isCorrectOption = answer.submitted && option === question.answer;
+          const isWrongSelection = answer.submitted && selected && option !== question.answer;
+          const optionClass = [
+            selected ? "selected" : "",
+            isCorrectOption ? "correct-option" : "",
+            isWrongSelection ? "wrong-option" : ""
+          ].filter(Boolean).join(" ");
+
+          return `
             <button
-              class="answer-btn ${answer.value === option ? "selected" : ""}"
+              class="answer-btn ${optionClass}"
               ${answer.submitted ? "disabled" : ""}
-              onclick="selectAnswer('${side}', '${escapeAttribute(option)}')"
+              onclick="chooseOption('${side}', ${index})"
             >
               ${option}
             </button>
-          `).join("")}
-        </div>
-      `}
-
-      <div class="panel-actions">
-        <span class="feedback ${feedbackClass}">${feedbackText}</span>
-        <button class="lock-btn" ${answer.submitted ? "disabled" : ""} onclick="submitAnswer('${side}')">
-          Check Answer
-        </button>
+          `;
+        }).join("")}
       </div>
+
+      <span class="feedback ${feedbackClass}">${feedbackText}</span>
     </section>
   `;
 }
@@ -778,18 +757,6 @@ function matchScreen() {
       ` : ""}
     </section>
   `;
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function escapeAttribute(value) {
-  return String(value).replaceAll("'", "\\'");
 }
 
 function render() {
