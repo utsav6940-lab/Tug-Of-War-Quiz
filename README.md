@@ -24,10 +24,13 @@ No `npm install` is required.
 ## Gameplay
 
 - Select a level, then select a subject.
-- Each level has 50 Maths questions and 50 Computer questions.
+- Subjects include Mixed, Maths, Computer, and GK.
+- Each level has 35 Maths questions, 35 Computer questions, and 35 GK questions.
+- All questions are multiple choice.
 - Each side receives a different question.
-- Press **Check Answer** to check instantly.
+- Tap an option to check instantly.
 - A correct answer pulls the rope immediately.
+- A correct answer gives that team 1 point and removes 1 point from the opponent.
 - First house to 5 pulls wins the match.
 
 ## Deploy To Netlify
